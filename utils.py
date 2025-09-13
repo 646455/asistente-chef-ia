@@ -11,16 +11,22 @@ load_dotenv()
 genai.configure(api_key=os.getenv("GOOGLE_API_KEY"))
 tavily = TavilyClient(api_key=os.getenv("TAVILY_API_KEY"))
 
-def get_structured_recipe(image, meal_type):
+def get_structured_recipe(image, meal_type, dietary_restrictions=None):
     """
     Genera una receta estructurada en formato JSON utilizando Gemini.
     """
     model = genai.GenerativeModel('gemini-1.5-flash')
     
+    # Construir restricciones dietéticas
+    restrictions_text = ""
+    if dietary_restrictions:
+        restrictions_text = f"Además, la receta DEBE cumplir con las siguientes restricciones dietéticas: {', '.join(dietary_restrictions)}. Asegúrate de adaptar la receta para que sea completamente compatible con estas restricciones."
+
     prompt = f"""
     Eres un chef experto en IA. Analiza la imagen de los ingredientes proporcionada.
     Tu tarea es crear una receta creativa y deliciosa que sea específicamente un "{meal_type}". Esta es una restricción estricta y obligatoria. La receta DEBE ser un "{meal_type}".
-    
+    {restrictions_text}
+
     Sigue estas instrucciones estrictamente:
     1.  **Identifica Ingredientes:** Primero, lista TODOS los ingredientes que puedas identificar en la imagen.
     2.  **Crea una Receta:** Basándote en una selección de esos ingredientes, crea una receta completa.
