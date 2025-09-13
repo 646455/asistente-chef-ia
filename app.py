@@ -167,8 +167,21 @@ def interactive_chef_mode(recipe_data):
         if step_time:
             st.markdown(f"⏱️ **Este paso requiere {step_time} minutos**")
 
-            if st.button(f"▶️ Iniciar Temporizador Automático ({step_time} min)", key=f"auto_timer_{current_step}"):
-                countdown_timer(step_time, current_step + 1)
+            col_timer1, col_timer2 = st.columns([2, 1])
+            with col_timer1:
+                if st.button(f"▶️ Iniciar Temporizador ({step_time} min)", key=f"auto_timer_{current_step}"):
+                    countdown_timer(step_time, current_step + 1)
+            with col_timer2:
+                if st.button("⏸️ Personalizar Tiempo", key=f"custom_timer_{current_step}"):
+                    custom_time = st.number_input(
+                        f"Tiempo personalizado para el paso {current_step + 1} (minutos):",
+                        min_value=1,
+                        max_value=180,
+                        value=step_time,
+                        key=f"custom_time_{current_step}"
+                    )
+                    if st.button(f"▶️ Iniciar ({custom_time} min)", key=f"start_custom_{current_step}"):
+                        countdown_timer(custom_time, current_step + 1)
 
         # Controles de navegación
         col1, col2, col3 = st.columns(3)
